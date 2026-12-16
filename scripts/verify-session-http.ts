@@ -175,7 +175,7 @@ async function main() {
       assert.equal(response.status, 200);
       // The app home: a screen title with live list search, section tabs and the phone tab bar.
       assert(html.includes('id="home-heading"'));
-      assert(html.includes(`aria-label="Bayou, ${home}"`));
+      assert(html.includes(`aria-label="KDOM, ${home}"`));
       assert(!html.includes("background-motion-control"));
       assert(!html.includes("lakou-finder"));
       assert(!html.includes("lakou-occasions"));
@@ -184,10 +184,10 @@ async function main() {
       );
     }
     for (const [path, title] of [
-      ["/en/business", "Grow your business with Bayou"],
-      ["/fr/business", "Développez votre commerce avec Bayou"],
-      ["/business", "Devlope biznis ou ak Bayou"],
-      ["/en/premium", "Bayou Premium"],
+      ["/en/business", "Grow your business with KDOM"],
+      ["/fr/business", "Développez votre commerce avec KDOM"],
+      ["/business", "Devlope biznis ou ak KDOM"],
+      ["/en/premium", "KDOM Premium"],
       ["/en/appearance", "Seasonal presentation"],
     ]) {
       const response = await request(path);
