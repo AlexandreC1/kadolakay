@@ -1,5 +1,13 @@
 # KadoLakay decision log
 
+### November 23: Narrow Prisma dependency override
+
+Use a scoped `@prisma/config` override for the patched `effect` 3.22.5 instead of npm audit's proposed Prisma downgrade. The override departs from Prisma's exact pin; validate generation, migrations, database integration and builds, and remove it when a compatible upstream fix is available.
+
+### November 23: Bound public QR rendering
+
+Use the existing shared general limiter with a QR-specific key before public card generation. Fail closed on limiter failure and preserve existing visibility rules. This reduces repeated work per client but does not replace a distributed load test or verification of the hosted limiter.
+
 ### October 29: GitHub source checkpoint verified
 
 Owner asked to continue and ensure everything was pushed. Created and pushed code checkpoint e9fdb70599e54e24da04688b0cc21cca48a341a8 on codex/ship-ready-mvp, verified exact remote hash plus0/0 divergence and clean working tree. Main unchanged; no deployment. Ignored environment secrets, runtime dependencies and local database remain local. A documentation follow-up records this verification. Existing basket/release blockers remain open and source synchronization must not imply product completion.
@@ -166,3 +174,23 @@ Contrast: in light mode the mint action fill measured 1.4:1 against the mint-whi
 ## November 4: one line for the design and Codex's design-checkout work
 
 Owner chose to build on the release line (Prisma 7, MFA, legal) and port Codex's port-3000 design-checkout work onto it, rather than the reverse; Gravity Stars stays out. Codex's two lineages split before main; a straight merge conflicted in 88 files including schema and payments, so features were ported, not merged. Ported: placeholder and malformed Google/Resend credentials count as missing, Google requires PKCE plus state and a verified email, self-hosted Figtree and Fraunces (no font download at build), the external-services launch checklist. Already present on the release line, so not ported: login form guards and localized errors, atomic multi-gift addition (`addCatalogGifts`, 20 per save, all-or-nothing). Codex's `/gifts` finder folds into `/discover`: it gains gift or shop name search (literal text, wildcards escaped) and, for signed-in owners, tick-and-add to one of their lists; `/gifts` redirects there keeping `q`, `currency` and `budget`. Codex's occasion-button simplification targets the other create form and was not needed.
+
+## November 7: mobile app in Expo, demo data first
+
+Owner asked for the whole app redesigned as a mobile app with a smooth, connected flow (not Microsoft Fluent styling), and asked which stack is best, leaving the choice to Claude. Chose Expo (React Native, TypeScript) over Flutter: it imports the web app's dependency-free copy, occasion, currency and progress modules from `src/lib`, so text and rules stay in one place, and it can be type-checked, tested and previewed in the cloud workspace, where Flutter's SDK and pub.dev downloads are blocked. Flutter remains a fair alternative given the owner's experience with it. A Capacitor wrapper of the website was rejected because Apple often rejects thin web wrappers.
+
+The app lives in `mobile/`, excluded from the web app's tsconfig and ESLint. It keeps the mint palette, evergreen light-mode actions, Figtree/Fraunces, woven progress, photo-less gift tiles and no emoji or em dashes. It runs on demo data derived from `prisma/seed.ts` plus invented shops; nothing is presented as real inventory, and demo mode is stated in the app. Real sign-in, the mobile API and payments are not built. Shared links use `EXPO_PUBLIC_WEB_URL`, defaulting to the reserved `bayou.example` until the owner chooses a domain. Store accounts: Google Play $25 once, Apple $99 per year (above the $50 first-year ceiling), not purchased; iOS publishing needs an owner decision.
+
+## November 8: first hosted pilot for the mobile app
+
+Owner chose free Vercel plus Neon hosting, both email-code and Google sign-in, promises instead of payments, deploying from claude/mobile-app, buying a domain for email, and Claude driving his browser. Production deploys from claude/mobile-app until PR #21 is merged; switch Vercel's production branch back afterwards. Neon and Upstash are attached to Production only, so preview deployments have no database and cannot touch pilot data. The app keeps https://kadolakay.vercel.app as its server address even after a domain is bought, because the domain is only needed for email; moving the app to the domain later means rebuilding the APK. Migrations stay manual through the db-migrate workflow (no migrate-on-build). Google sign-in stays in Testing mode, so only listed Gmail testers (up to 100) can use the Google button; email codes work for everyone once email is configured. Checkout remains disabled and nothing in the app takes money.
+
+## 2026-11-17: mobile authentication concurrency
+
+Use database transaction locks for per-address sign-in code issuance and per-user session creation. Recheck code expiry after acquiring its row lock. These changes enforce existing limits; they do not authorize production deployment, alter provider configuration or resolve merchant settlement. Work is isolated on `codex/kdom-release-integration` based on `claude/mobile-app`.
+
+Next.js and eslint-config-next were updated together to 16.4.6 on the isolated integration branch after a build-blocking security advisory. A clean build and regression checks do not authorize a production deployment.
+
+## 2026-11-17: KDOM branding on the newer pilot line
+
+Apply the owner's later KDOM naming decision to user-visible web/mobile source. Keep existing mobile bundle and scheme, OAuth identifiers, domains, verified email addresses, authenticator issuer and historical payment retry description stable until a reviewed migration. External name registration, app-store/Google consent branding and production rollout remain open.
