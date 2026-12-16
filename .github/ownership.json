@@ -156,6 +156,8 @@
       "src/app/layout.tsx",
       "src/app/favicon.ico",
       "src/app/icon.svg",
+      "src/app/robots.ts",
+      "src/app/sitemap.ts",
       "src/app/fonts/**",
       "src/app/[[]locale]/*",
       "src/app/[[]locale]/appearance/**",
